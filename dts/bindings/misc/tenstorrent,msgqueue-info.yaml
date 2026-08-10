@@ -1,0 +1,14 @@
+# Copyright (c) 2026 Tenstorrent AI ULC
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Host-visible scratch word where firmware publishes the CSM address of
+  message_queue_info (queue base and geometry).
+
+compatible: "tenstorrent,msgqueue-info"
+
+include: base.yaml
+
+properties:
+  reg:
+    required: true
