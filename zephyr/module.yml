@@ -80,7 +80,7 @@ blobs:
     description: "Ethernet SerDes firmware"
     doc-url: https://tenstorrent.com
   - path: tt_blackhole_gddr_init.bin
-    sha256: 49a77f929780884515ef0539e961e9bf9907a3e8e5727d0f2fa6e94120a9ce2d
+    sha256: f0dd7971aa9a4a0bc58463cc58bcfd3e42ee5a6a116c0f862767dca3d71aef9b
     type: img
     version: '2.17'
     license-path: zephyr/blobs/license.txt
