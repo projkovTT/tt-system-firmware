@@ -5,7 +5,7 @@ In Chip Management Firmware, telemetry reporting is done in the common file `tel
 
 See `telemetry table </tt-system-firmware/doxygen/group__telemetry__table.html>`_ for information.
 
-On Blackhole, a Zephyr work item refreshes the telemetry data every 100 ms by default; the host can change the interval.
+On Blackhole, a Zephyr work item refreshes the telemetry data every 100 ms by default; the host can change the interval at runtime; see :doc:`update_rate`.
 
 Procedure to Read Telemetry
 ---------------------------
@@ -79,3 +79,8 @@ Tag IDs
 Tag IDs are permanent in the sense that they’ll never change meaning, but may not be present.
 
 See `telemetry group </tt-system-firmware/doxygen//group__telemetry__tags.html>`_ for more details.
+
+.. toctree::
+   :hidden:
+
+   update_rate.rst
