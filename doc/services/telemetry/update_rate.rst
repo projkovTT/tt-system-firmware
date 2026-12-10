@@ -123,6 +123,26 @@ What bounds the rate
    * ``TAG_UPDATE_TELEM_SPEED`` reports the interval; readers that use it as a sampling
      period get a smaller number.
 
+Exposure to unresponsive tiles
+------------------------------
+
+The only guard on the per-tick NOC reads is the tile-enable bitmask
+(``tile_enable.eth_enabled`` in ``eth.c``, ``dram_mask`` in ``telemetry_bh.c``). There is
+no liveness check and no timeout on the ethernet L1 reads or the ``MriscL1Read32`` fallback.
+The GDDR DMA burst has a 500 ms timeout, but on failure it falls through to those unbounded
+word reads. A tile that is masked in but does not answer stalls the ARC with no bus timeout,
+and only the watchdog recovers it.
+
+Raising the rate multiplies how many such reads happen per second (10x at 10 ms, 100x at
+1 ms), so it raises the chance of hitting a slow or hung MRISC or ethernet tile, and it
+shrinks the margin for a slow MRISC response, since the next pass starts sooner. Do the
+characterization on a healthy card with all GDDR and links trained, and do not run it
+while a GDDR BIST or training failure is being debugged.
+
+Host-memory reads through the PCIe tile are on a separate 1 s timer and are not affected by
+this interval. Never read a clock-gated Tensix tile's L1 from the test harness: read ARC
+status first as a control (must be ``0xc0de....``), and read NIU config rather than L1.
+
 What has to change to raise the rate
 ------------------------------------
 
@@ -159,6 +179,7 @@ Risks
 * DVFS jitter or skipped ticks, so slower throttling response. This is the safety-relevant
   one.
 * Fan control and host message latency (``msgqueue`` runs on the same queue).
+* Higher exposure to a hung tile (see above).
 * Contention on the shared TLB slots and the NOC with other ARC users. A wedged NOC read
   stalls the ARC with no bus timeout and only the watchdog recovers it, so never run this
   with a tile in a bad state.
