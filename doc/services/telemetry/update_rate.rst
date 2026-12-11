@@ -239,6 +239,19 @@ The same plan can target a shared Galaxy revC box instead of the p300a on pcb3. 
   ethernet heartbeat and DVFS numbers are not comparable between the two. Baseline each
   target separately.
 
+The sweep helper
+~~~~~~~~~~~~~~~~
+
+``scripts/telemetry_rate_sweep.py`` automates the method above for one chip. By default it
+is read-only: it polls ``TAG_TIMER_HEARTBEAT`` at the current interval and reports the
+achieved period, the host read cost (the resolution limit), how often a few other tags
+changed, and the DVFS counters (GET only). With ``--apply --intervals 100 20 5 1`` it sends
+the interval message, clears the DVFS counters before each step and always restores the
+default at the end. It reads ARC status as a control first and after every step, never
+reads tile L1, and stops if the control fails. Because it does not flash or reset, the
+override survives for the whole sweep; any SMC reset restores 100 ms. For a tt-metal run,
+start the workload first and run the helper alongside it.
+
 What to measure
 ~~~~~~~~~~~~~~~
 
