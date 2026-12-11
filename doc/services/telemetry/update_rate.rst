@@ -222,6 +222,23 @@ risk:
    ``TAG_GDDR_STATUS``, ``TAG_SMBUS_ERRORS``, ASIC and GDDR temperature, VCORE, power, DMC
    heartbeat/auto-reset.
 
+Galaxy revC alternative
+~~~~~~~~~~~~~~~~~~~~~~~
+
+The same plan can target a shared Galaxy revC box instead of the p300a on pcb3. Build with
+``west build --sysbuild -p -b tt_blackhole@galaxy_revc/tt_blackhole/smc app/smc``. What differs:
+
+* There are 32 chips, each with its own SMC and telemetry table. Run the sweep on one chip
+  first, and report the per-chip spread before touching more. Exposure to a hung tile is
+  per chip, so one bad chip can wedge its own ARC and drop off the bus.
+* The box is shared. Check that nobody else is using the chips before any run, and keep
+  ``/dev/tenstorrent`` untouched until then.
+* Do not flash, reset or send the interval message without Phillip's explicit OK for that
+  box. The interval setting is volatile, but a wedged ARC still needs a reset to recover.
+* The board layout, ethernet link count and GDDR population differ from p300a, so the
+  ethernet heartbeat and DVFS numbers are not comparable between the two. Baseline each
+  target separately.
+
 What to measure
 ~~~~~~~~~~~~~~~
 
